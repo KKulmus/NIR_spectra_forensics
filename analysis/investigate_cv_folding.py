@@ -28,7 +28,7 @@ pd.set_option("display.max_columns", None)
 INSTRUMENTS = ["scio", "nirone", "neospectra", "micronir"]
 
 
-def fold_overview(instrument):
+def fold_overview(instrument, target = "type"):
     """
     Creates an overview of the class distributions in the train and test sets
     for each cross-validation fold.
@@ -52,18 +52,16 @@ def fold_overview(instrument):
     train = []
     test = []
     for i in range(len(train_indices)):
-        train.append(df.iloc[train_indices[i]]["type"].value_counts(normalize = True))
-        test.append(df.iloc[test_indices[i]]["type"].value_counts(normalize = True))
-    class_names = ['cocaine', 'MDMA', 'no_controlled_substance', 'amphetamine_type',
-           '2C-B_phenethylamine-psychedelics', 'cathinone', 'other', 'ketamine']
+        train.append(df.iloc[train_indices[i]][target].value_counts(normalize = True))
+        test.append(df.iloc[test_indices[i]][target].value_counts(normalize = True))
+    class_names = sorted(df[target].unique())
     train = pd.DataFrame(train).reindex(columns=class_names, fill_value=0)
     test = pd.DataFrame(test).reindex(columns=class_names, fill_value=0)
     train["Fold"] = range(len(train_indices))
     train["Set"] = "Train"
     test["Fold"] = range(len(train_indices))
     test["Set"] = "Test"
-    columns = ['Fold', 'Set', 'cocaine', 'MDMA', 'no_controlled_substance', 'amphetamine_type',
-           '2C-B_phenethylamine-psychedelics', 'cathinone', 'other', 'ketamine']
+    columns = ['Fold', 'Set'] + class_names
     train = train.reindex(columns = columns, fill_value = 0).fillna(0)
     test = test.reindex(columns = columns, fill_value = 0).fillna(0)
     out = pd.concat([train,test], ignore_index = True)
@@ -71,7 +69,7 @@ def fold_overview(instrument):
     out = out.sort_values(by=["Fold", "Set"])
     return out
 
-def difference_test_total_dataset(instrument : str):
+def difference_test_total_dataset(instrument : str, target = "type"):
     """ Calculates the difference between the normalized class distribution of the
     complete dataset and the normalized class distribution of each test fold.
     
@@ -83,9 +81,9 @@ def difference_test_total_dataset(instrument : str):
     Returns:
         pd.DataFrame: Percentage-point differences for each class and test fold.
     """
-    df = fold_overview(instrument)
+    df = fold_overview(instrument, target = target)
     df_total = build_modeling_dataset(instrument)
-    df_total = df_total["type"].value_counts(normalize=True)
+    df_total = df_total[target].value_counts(normalize=True)
     diff = df[df["Set"] == "Test"].drop(["Set", "Fold"], axis = 1)-df_total
     return round(diff*100,1)
 
@@ -93,7 +91,7 @@ def difference_test_total_dataset(instrument : str):
 differences = []
 
 for instrument in INSTRUMENTS:
-    diff = difference_test_total_dataset(instrument)
+    diff = difference_test_total_dataset(instrument, target = "type_grouped")
     diff["Instrument"] = instrument
     diff["Fold"] = range(len(diff))
     differences.append(diff)

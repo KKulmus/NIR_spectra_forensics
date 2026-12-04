@@ -71,7 +71,7 @@ for code in rd_t.df["code_norm"].unique():
     variances[code] = savgol_spec.var()         # a number
 
 # 2a. PAM000 for comparison/controll: is background! 
-pam000_spec = rd_p.get_avg_spectrum("PAM000")
+pam000_spec = rd_p.get_avg_spectrum("PAM0")
 pam000_savgol = savgol(pam000_spec,window = 11, derivative=1, apply_snv=True)     
 pam000_var = pam000_savgol.var()
 
@@ -97,40 +97,47 @@ We decide to exclude the T150-data: it is a real measure, WITHOUT a metadata-ent
                                     delete it silencely'
 """
 
-# 3. Graphical comparison T150 vs background PAM000
+# 3. Graphical comparison of T150 and PAM000
 
 ax = compare_samples(metadata_filename = "metadata.xlsx",  
                             path_metadata = PROJECT_ROOT / "dataset" , 
-                            samples_by_file = {"T_Scio.xlsx": ["T150"],  "PAM_Scio.xlsx": ["PAM000"]}, 
+                            samples_by_file = {"T_Scio.xlsx": ["T150"],  "PAM_Scio.xlsx": ["PAM0"]}, 
                             apply_snv = True,
                             apply_deriv = 1,  # 0 = none, 1 = first derivative, 2 = second
                             window = 11)
 
-ax.set_title("T150 (unknown) shows genuine spectral structure unlike background reference PAM000 (SCiO, 1st derivative after SNV)")   
+ax.set_title( "Spectral comparison of T150 and PAM000 "
+    "(SCiO, first derivative after SNV)")   
 #ax.figure.savefig(PROJECT_ROOT / "figs" / "t150_diagnosis.png", dpi=300, bbox_inches="tight") 
 
-# 4. additional: we see structures in PAM000 between 850-900nm. The paper dosn't state whether the 
-#    background is subtracted. Hence we check PAM000 against the 5 Scio_T spectra with the lowest variance:
-#    do they show the same structure within in wavelength range?
+# 4. Further investigation of PAM000:
+#    PAM000 is an additional measurement in the SCiO dataset.
+#    Its exact purpose is not documented. We therefore compare its
+#    spectral characteristics with selected SCiO tablet measurements
+#    to investigate whether they show similar spectral features.
 
 ax_background_check = compare_samples(metadata_filename = "metadata.xlsx",  
                             path_metadata = PROJECT_ROOT / "dataset" , 
-                            samples_by_file = {"T_Scio.xlsx": ["T29","T150","T39","T33","T30"],  "PAM_Scio.xlsx": ["PAM000"]}, 
+                            samples_by_file = {"T_Scio.xlsx": ["T29","T150","T39","T33","T30"],  "PAM_Scio.xlsx": ["PAM0"]}, 
                             apply_snv = True,
                             apply_deriv = 1,  # 0 = none, 1 = first derivative, 2 = second
-                            window = 11)   
-ax_background_check.set_title("Comparison of background (PAM000) with real tablet-spectra: check for common artefacts")
+                            window = 11,
+                            labels_by_sample={"PAM0": "PAM000"})   
+ax_background_check.set_title( "PAM000 compared with selected low-variance SCiO spectra "
+    "(first derivative after SNV)")
     
 ax_background_check.figure.savefig(PROJECT_ROOT / "figs" / "background_diagnosis.png", dpi=300, bbox_inches="tight")     
 
-# correlation of average of all first derivatives of T-samples and PAM000
+# Comparison of raw spectra to investigate potential common features
+# or measurement artefacts.
 ax_background_check_raw = compare_samples(metadata_filename = "metadata.xlsx",  
                             path_metadata = PROJECT_ROOT / "dataset" , 
-                            samples_by_file = {"T_Scio.xlsx": ["T29","T150","T39","T33","T30"],  "PAM_Scio.xlsx": ["PAM000"]}, 
+                            samples_by_file = {"T_Scio.xlsx": ["T29","T150","T39","T33","T30"],  "PAM_Scio.xlsx": ["PAM0"]}, 
                             apply_snv = False,
                             apply_deriv = 0,  # 0 = none, 1 = first derivative, 2 = second
-                            window = 11)   
-ax_background_check_raw.set_title("Comparison of background (PAM000) with real tablet-spectra: check for common artefacts - RAW data")
+                            window = 11,
+                            labels_by_sample={"PAM0": "PAM000"})   
+ax_background_check_raw.set_title( "Raw spectral comparison of PAM000 and selected SCiO tablet samples")
 
 sigma = []
 for code in ["T119", "T118", "T34", "T29","T133", "T129"]:
@@ -149,13 +156,13 @@ rd_k = ReadData.load("K_Scio.xlsx")
 meta = get_metadata("metadata.xlsx", PROJECT_ROOT / "dataset")     # du hast die Funktion bereits in plots.py!
 meta_indexed = meta.set_index(meta["code"].str.strip().str.upper())  # Achtung: Code-Format!
 class_map = meta_indexed["type"]
-pam_proc = savgol(rd_p.get_avg_spectrum("PAM000"), window=11, derivative=1, apply_snv=True) 
+pam_proc = savgol(rd_p.get_avg_spectrum("PAM0"), window=11, derivative=1, apply_snv=True) 
 t150_proc = savgol(rd_t.get_avg_spectrum("T150"), window=11, derivative=1, apply_snv=True) 
 
 rd_list = [rd_t, rd_pt, rd_p, rd_ncd, rd_k]
 for rd in rd_list:
     avg_rows = {}
-    if rd == rd_p:
+    if rd is None:
         for code in rd.df.iloc[:,0].unique():
             avg_rows[code] = rd.get_avg_spectrum(code)
             avg_rows[code] = savgol(avg_rows[code], window=11, derivative=1, apply_snv=True )

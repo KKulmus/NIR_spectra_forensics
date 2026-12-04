@@ -16,8 +16,8 @@ from nir_forensics.paths import PROJECT_ROOT
 from nir_forensics.plots import plot_class_spectra
 import matplotlib.pyplot as plt
 
-dataset = build_modeling_dataset("asd")
-fig = plot_class_spectra(dataset , "ASD", apply_snv = True)
+dataset = build_modeling_dataset("asd" )
+fig = plot_class_spectra(dataset , "ASD", apply_snv = True, target="type_grouped")
 fig.savefig(PROJECT_ROOT / "figs" /"ASD_type_comparison.png", dpi=300,
     bbox_inches="tight" )
 plt.close()

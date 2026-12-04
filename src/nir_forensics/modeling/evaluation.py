@@ -12,12 +12,12 @@ import numpy as np
 import pandas as pd
 
 from nir_forensics.modeling.metrics import (calculate_fold_confusion_matrices, 
-                                            all_labels, 
+                                            get_target_labels,
                                             calculate_fold_metrics,
                                             calculate_pooled_metrics)
 
 #from nir_forensics.modeling.folds_utils import pooling_folds
-def aggregate_fold_metrics(results, instrument):
+def aggregate_fold_metrics(results, instrument, target="type"):
     """Aggregate fold-level evaluation metrics for one instrument.
         
         Calculates class-wise Recall and Support for each fold based on the
@@ -31,6 +31,7 @@ def aggregate_fold_metrics(results, instrument):
             results (list of dicts): List of dictionaries containing the true labels and
             predictions for each fold.
             instrument (str): Name of the spectrometer instrument.
+            target (str) : Name of target-column. Default to type.
         
         Returns:
             Tuple containing four pandas DataFrames:
@@ -41,14 +42,14 @@ def aggregate_fold_metrics(results, instrument):
             Weighted-F1 across folds.
             - df_fms_folds: Macro-F1 and Weighted-F1 scores for each fold.
     """
-    
-    cms = calculate_fold_confusion_matrices(results)
+    labels = get_target_labels(target)
+    cms = calculate_fold_confusion_matrices(results, target=target)
     cm_fold_stats = []
     for cm in cms:
         fold = cm["fold"]
         cm_matrix = cm["confusion_matrix"]
         support = np.sum(cm_matrix, axis=1)
-        for i, substance_type in enumerate(all_labels):
+        for i, substance_type in enumerate(labels):
     
                 recall = (
                     cm_matrix[i, i] / support[i]
@@ -59,7 +60,7 @@ def aggregate_fold_metrics(results, instrument):
                 cm_fold_stats.append({
                     "instrument": instrument,
                     "fold": fold,
-                    "type": substance_type,
+                    "class": substance_type,
                     "recall": recall,
                     "support": support[i]
                 })
@@ -68,12 +69,12 @@ def aggregate_fold_metrics(results, instrument):
     #mean and std per class
     df_cm_stats = (
         df_cm_folds
-        .groupby(["type"])[["recall", "support"]]
+        .groupby(["class"])[["recall", "support"]]
         .agg(["mean", "std"])
         .reset_index()
     )
     df_cm_stats["instrument"] = instrument
-    fms = calculate_fold_metrics(results)
+    fms = calculate_fold_metrics(results, target=target)
     #macro and weighted f1 per fold
     df_fms_folds = pd.DataFrame(fms)
     df_fms_folds["instrument"] = instrument
@@ -90,7 +91,7 @@ def aggregate_fold_metrics(results, instrument):
     
     return df_cm_folds, df_cm_stats, df_fms_stats, df_fms_folds
 
-def create_model_comparison(results, instrument, model_name):
+def create_model_comparison(results, instrument, model_name, target="type"):
     """Create a comprehensive evaluation summary for one instrument-model combination.
 
     Combines fold-based evaluation metrics and pooled evaluation metrics
@@ -100,7 +101,8 @@ def create_model_comparison(results, instrument, model_name):
         results (list of dicts): Fold-wise predictions and true labels.
         instrument (str): Name of the spectrometer instrument.
         model_name (str): Name of the evaluated model.
-    
+        target (str) : Name of target-column. Default to type.
+        
     Returns:
         dict: Evaluation results containing:
             - instrument: Instrument name.
@@ -115,13 +117,13 @@ def create_model_comparison(results, instrument, model_name):
                   of Macro-F1 and Weighted-F1 across folds.
             - pooled_metrics (dict): Pooled Macro-F1 and Weighted-F1 scores.
     """
-    df_cm_folds, df_cm_stats, df_fms_stats, df_fms_folds = aggregate_fold_metrics(results, instrument)
-    pooled_metrics = calculate_pooled_metrics(results, instrument, model_name)
+    df_cm_folds, df_cm_stats, df_fms_stats, df_fms_folds = aggregate_fold_metrics(results, instrument, target=target)
+    pooled_metrics = calculate_pooled_metrics(results, instrument, model_name, target=target)
     
     comparison = {
     "instrument": instrument,
     "model": model_name,
-
+    "target": target,
     "fold_evaluation": {
         "class_metrics": df_cm_folds,
         "class_statistics": df_cm_stats,
@@ -138,7 +140,7 @@ def create_model_comparison_table(evaluation_results):
 
     Args:
         evaluation_results (dict): Results from run_model_evaluation().
-
+     
     Returns:
         pd.DataFrame: Comparison of fold statistics and pooled metrics.
     """
@@ -163,6 +165,7 @@ def create_model_comparison_table(evaluation_results):
         comparison.append({
             "instrument": instrument,
             "model": model_name,
+            "target": metrics["target"],
             "Macro-F1 mean": mean_values["Macro-F1"],
             "Macro-F1 std": std_values["Macro-F1"],
             "Weighted-F1 mean": mean_values["Weighted-F1"],
