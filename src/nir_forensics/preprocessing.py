@@ -1,8 +1,9 @@
 from scipy.signal import savgol_filter
-from nir_forensics.dataView import ReadData
+
 import pandas as pd
 import numpy as np
-from numpy import interp
+
+
 
 def snv(spectrum: pd.Series) -> pd.Series:
     """Apply Standart Normal Variarte normalization to a single spectrum
@@ -21,15 +22,21 @@ def snv(spectrum: pd.Series) -> pd.Series:
         raise ValueError("Cannot normalize spectrum with zero standart variance.")
     return (spectrum-mu)/sigma
 
-def savgol(spectrum: pd.Series, window: int = 11, polyorder: int = 2, derivative: int = 1, apply_snv=False):
+def savgol(spectrum: pd.Series, 
+           window: int=11, 
+           polyorder: int=2, 
+           derivative: int=1, 
+           apply_snv=False,
+           delta: float=1.0):
     """Apply Savitzky-Golay filter for smoothing and differentiation.
     
     Args:
         spectrum (pd.Series): Input spectrum (already SNV-normalized if desired).
         window (int): Window length (must be odd).
         polyorder (int): Order of polynomial fit.
-        derivative (int): Derivative order (0 = smooth only).
+        derivative (int): Derivative order (0 = smooth only), default = 1.
         apply_snv (bool): Do SNV before savgol. Defaults to false
+        delta (float): difference of neighbored wavelengths. defaults to 1.0
     
     Returns:
         pd.Series: Processed spectrum.
@@ -40,7 +47,11 @@ def savgol(spectrum: pd.Series, window: int = 11, polyorder: int = 2, derivative
         raise ValueError(f"Window {window} must be < spectrum length ({len(spectrum)}).")
     if apply_snv:
         spectrum = snv(spectrum)
-    return pd.Series(savgol_filter(spectrum, window_length=window, polyorder=polyorder, deriv=derivative), index=spectrum.index)
+    return pd.Series(savgol_filter(spectrum, 
+                                   window_length=window, 
+                                   polyorder=polyorder, 
+                                   deriv=derivative,
+                                   delta=delta), index=spectrum.index)
 
 def mean_centering(X: pd.DataFrame) -> pd.Series:
     """Calculates the mean of each column in the Dataframe
@@ -70,4 +81,4 @@ def interpolate_to_grid(spectrum: pd.Series, target_wavelength: np.ndarray) -> p
     result = np.interp(target_wavelength, spectrum.index, spectrum.values)
     return pd.Series(result, index = target_wavelength)
     
-    
+

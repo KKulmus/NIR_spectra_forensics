@@ -12,6 +12,7 @@
 /Literature/
 #/figs/
 /pretests/
+/results/
  
 
 # Python intern
@@ -19,6 +20,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ipynb_checkpoints/
+*.egg-info/
 
 # prophylactic
 desktop.ini
