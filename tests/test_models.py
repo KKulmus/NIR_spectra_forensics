@@ -41,9 +41,10 @@ class TestModels(unittest.TestCase):
                                 }
                             }
         cls.out = run_model_evaluation(
-        model_functions=cls.model_functions,
-        dataset=cls.dataset
-    )
+            model_functions=cls.model_functions,
+            dataset=cls.dataset,
+            plot_confusion_matrix=True
+        )
     @classmethod
     def tearDownClass(cls):
         for result in cls.out.values():
@@ -67,10 +68,17 @@ class TestModels(unittest.TestCase):
         i = 0
         for result in self.results:
             self.assertIsInstance(result, dict)
-            self.assertEqual(
-                set(result.keys()),
-                {"fold", "predictions", "true_labels", "feature_importances", "wavelengths"}
-            )
+            expected_keys = {
+                "fold",
+                "predictions",
+                "true_labels",
+                "feature_importances",
+                "wavelengths",
+                "best_params",
+                "best_score"
+            }
+            
+            self.assertEqual(set(result.keys()), expected_keys)
     
             # Check fold number
             self.assertIn(result["fold"], range(5))

@@ -29,7 +29,7 @@ class TestNeospectraData(unittest.TestCase):
             if isinstance(c, (int, float))
         ]
         neo_values = df_neospectra[neo_spectral_cols]
-        self.assertEqual(neo_values.shape[1], 160)
+        self.assertEqual(neo_values.shape[1], 153)
         
         self.assertEqual(neo_values.isna().sum().sum(), 0)
 
@@ -88,7 +88,7 @@ class TestModelingData(unittest.TestCase):
                         msg=f"Wavelengths should be float, got: {[(c, type(c).__name__) for c in numerical_cols]}"
                             )
        
-        self.assertEqual(df.shape,(4,10))
+        self.assertEqual(df.shape,(4,11))
         self.assertNotIn("X12", df["code"].tolist())
         self.assertEqual(list(df[df["code"]=="T1"]["type"])[0],"other")
         

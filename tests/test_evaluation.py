@@ -111,8 +111,8 @@ class TestEvaluation(unittest.TestCase):
         """Test whether all expected columns are present."""
 
         expected_columns = [
-            ["instrument", "fold", "type", "recall", "support"],
-            ["type",
+            ["instrument", "fold", "class", "recall", "support"],
+            ["class",
                 ("recall", "mean"),
                 ("recall", "std"),
                 ("support", "mean"),
@@ -150,7 +150,7 @@ class TestEvaluation(unittest.TestCase):
 
         mdma_fold0 = self.df_cm_folds[
             (self.df_cm_folds["fold"] == 0) &
-            (self.df_cm_folds["type"] == "MDMA")
+            (self.df_cm_folds["class"] == "MDMA")
         ].iloc[0]
 
         self.assertEqual(mdma_fold0["support"], 2)
@@ -158,7 +158,7 @@ class TestEvaluation(unittest.TestCase):
 
         cocaine_fold0 = self.df_cm_folds[
             (self.df_cm_folds["fold"] == 0) &
-            (self.df_cm_folds["type"] == "cocaine")
+            (self.df_cm_folds["class"] == "cocaine")
         ].iloc[0]
 
         self.assertEqual(cocaine_fold0["support"], 2)
@@ -166,7 +166,7 @@ class TestEvaluation(unittest.TestCase):
 
         no_controlled_fold1 = self.df_cm_folds[
             (self.df_cm_folds["fold"] == 1) &
-            (self.df_cm_folds["type"] == "no_controlled_substance")
+            (self.df_cm_folds["class"] == "no_controlled_substance")
         ].iloc[0]
 
         self.assertEqual(no_controlled_fold1["support"], 1)
@@ -176,7 +176,7 @@ class TestEvaluation(unittest.TestCase):
         """Test mean and standard deviation of class-wise metrics."""
 
         mdma_stats = self.df_cm_stats[
-            self.df_cm_stats["type"] == "MDMA"
+            self.df_cm_stats["class"] == "MDMA"
         ].iloc[0]
 
         self.assertAlmostEqual(mdma_stats[("recall", "mean")], 0.75)

@@ -24,11 +24,12 @@ class TestSplit(unittest.TestCase):
         """
         
         conf_matrix = np.eye(8)
-        fig = plot_confusion_matrix_heatmap(conf_matrix, "dummy instrument")
+        labels = [f"class_{i}" for i in range(8)]
+        fig = plot_confusion_matrix_heatmap(conf_matrix, "dummy instrument", labels=labels)
         self.assertIsInstance(fig, matplotlib.figure.Figure)
         plt.close(fig)
         fig, ax = plt.subplots()
-        fig_plot = plot_confusion_matrix_heatmap(conf_matrix, "dummy instrument", ax = ax)
+        fig_plot = plot_confusion_matrix_heatmap(conf_matrix, "dummy instrument", ax = ax, labels=labels)
         self.assertIs(fig,fig_plot)
         self.assertEqual(len(fig.axes), 2)
         plt.close(fig)
