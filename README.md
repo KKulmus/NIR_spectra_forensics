@@ -16,9 +16,39 @@ The primary objectives are as follows:
 
 The project thus extends the spectral comparisons presented by Kranenburg et al. with a systematic machine-learning-based classification and evaluation approach.
 
-# 2. Data
+# 2. Project structure
 
-## 2.1 Publications and dataset
+The repository separates the reusable Python implementation, scientific analysis scripts, generated figures and automated tests.
+
+```text
+NIR_spectra_forensics/
+├── .github/
+│   └── workflows/           # Continuous integration
+├── analysis/                # Data inspection and scientific analysis
+│   ├── model_analysis.py    # Model evaluation and result analysis
+│   ├── models.py            # Model definitions and comparisons
+│   └── ...                  # Additional analysis scripts
+├── figs/                    # Figures generated during data analysis
+├── src/
+│   └── nir_forensics/       # Core Python package
+│       ├── modeling/        # Dataset preparation, models and evaluation
+│       ├── preprocessing.py # Spectral preprocessing methods
+│       ├── plots.py         # Visualisation
+│       └── paths.py         # Project paths
+├── tests/                   # Automated tests and test fixtures
+├── pyproject.toml           # Project metadata and dependencies
+├── requirements.txt         # Python package requirements
+└── README.md                # Project documentation
+```
+
+The `nir_forensics` package contains the reusable components for data preparation, spectral preprocessing, model development, evaluation and visualisation.
+
+The scripts in `analysis` use these components to investigate the dataset, validate data properties and conduct the model evaluations presented in this README. Generated figures are stored in `figs`.
+
+The `tests` directory contains automated tests for the core functionality, together with fixtures used to test data handling and modelling workflows. Continuous integration is configured through GitHub Actions.
+# 3. Data
+
+## 3.1 Publications and dataset
 
 The project uses the publicly available dataset published by Kranenburg et al.:
 
@@ -44,11 +74,11 @@ The dataset is licensed under CC BY. It is not included in this repository; user
 
 |Instrument|Wave-length range (nm)| Raw data output (data points)| Resolution (FWHM)|
 | :---- | :-----| :----- | :----- |
-ASD LabSpec 4 | 350-2500 |2151 | 10|
-NeoSpectra | 1300-2600|160|16|
-NIRone 2.0 | 1550-1950|201|15-21|
-MicroNIR|950-1650|125|12.5|
-SCiO|740-1070|331|n.a.|
+|ASD LabSpec 4 | 350-2500 |2151 | 10|
+|NeoSpectra | 1300-2600|160|16|
+|NIRone 2.0 | 1550-1950|201|15-21|
+|MicroNIR|950-1650|125|12.5|
+|SCiO|740-1070|331|n.a.|
 
 **Sample-Sets**
 
@@ -65,9 +95,9 @@ SCiO|740-1070|331|n.a.|
 A **total of 526 samples** have been analysed, divided between five instruments or 
 24 spectral data sets.
 
-# 3. Data quality findings
+# 4. Data quality findings
 
-## 3.1 SCiO reflectance transformation
+## 4.1 SCiO reflectance transformation
 
 The raw SCiO measurements are provided as reflectance spectra. To make them comparable to the absorbance spectra from the other instruments, the reflectance values are transformed using the negative natural logarithm:
 
@@ -79,7 +109,7 @@ Kranenburg et al. describe a similar transformation but do not specify whether t
 
 Subsequent SNV preprocessing is applied to normalise the spectra.
 
-## 3.2 Investigation of the PAM000 measurement
+## 4.2 Investigation of the PAM000 measurement
 
 The SCiO dataset contains an additional measurement labelled PAM000, which is not present in the other instrument datasets. This suggests that it may represent a background or reference measurement. However, the data publication does not specify its exact purpose or clarify whether and how it was used for background correction.
 
@@ -93,13 +123,13 @@ Consequently, PAM000 is retained as a separate measurement in the dataset, but i
 ![ First-derivative spectra of PAM000 and selected MDMA and T150 measurements. The comparison is intended to assess spectral similarities and potential common features, not to establish the origin or chemical composition of PAM000.](figs/background_diagnosis.png)
 
 
-### 3.3 Unidentified sample T150
+### 4.3 Unidentified sample T150
 
 The SCiO T-set contains 72 measurements, whereas the metadata file contains only 71 corresponding entries. The additional measurement, labelled T150, is not listed in the metadata and is not present in the corresponding T-spectral datasets of the other instruments (ASD, MicroNIR, NeoSpectra and NIRONE).
 
 To investigate whether T150 might be a mislabelled measurement, its spectrum was compared with the tablet spectra recorded using the ASD spectrometer. The highest pairwise correlation was observed with T32 (r = 0.74), an MDMA sample. However, this similarity is insufficient to establish that T150 and T32 represent the same physical sample.
 
-The variance of the SNV-normalised first-derivative spectrum places T150 fourth lowest among the 72 SCiO T-set measurements. Its spectral variation is therefore within the range observed for tablet measurements and substantially higher than that of PAM000 (Section 3.2).
+The variance of the SNV-normalised first-derivative spectrum places T150 fourth lowest among the 72 SCiO T-set measurements. Its spectral variation is therefore within the range observed for tablet measurements and substantially higher than that of PAM000 (Section 4.2).
 
 **Supplementary observation:** T150 was also compared with type-level spectral centroids across the available SCiO sample sets. The highest correlation was observed for 2C-B_phenethylamine-psychedelics (r = 0.85), whereas the highest pairwise correlation with an ASD tablet spectrum was observed for T32 (MDMA, r = 0.74). These different associations do not provide a consistent basis for assigning T150 to a substance class.
 
@@ -108,7 +138,7 @@ T150 is therefore retained in the data records but excluded from the classificat
 ![First-derivative spectra of T150 and PAM000 after SNV normalisation. T150 exhibits spectral variation comparable to SCiO tablet measurements, whereas PAM000 shows substantially lower variance.](figs/t150_diagnosis.png)
 
 
-## 3.4 Data Quality Inspection: negative absobance values
+## 4.4 Data Quality Inspection: negative absorbance values
 
 During data quality inspection of the replicate-averaged MicroNIR spectra, negative absorbance values were identified in 28 samples across the K, N, D, PAM and C sample families (Table 1).
 
@@ -123,7 +153,7 @@ The values were retained without modification to avoid introducing additional da
 **Note:** Replicate averaging removed all negative values that had been observed in the raw P_MicroNIR scans.
   
    
-  ||      codes| absobance_range|wl_range|
+  ||    Sample Code| Absorbance range|wavelength range [nm]|
   |:---|:--------------|:-----------------|:---------------|
   | 0 |     K14|   [-0.0034288, -2.46e-05]|   [976.238, 1087.736]|
  |  1 |     K22|   [-0.0006039, -0.000213]|  [1062.959, 1087.736]|
@@ -156,7 +186,7 @@ The values were retained without modification to avoid introducing additional da
  
  **Table 1** Negative absorbance values identified in the replicate-averaged MicroNIR spectra. The table lists the sample codes, minimum and maximum negative absorbance values, and the corresponding wavelength ranges.
  
-## 3.5 NeoSpectra: Wavelength Grid Consistency
+## 4.5 NeoSpectra: Wavelength Grid Consistency
 
 During data quality inspection, the NeoSpectra modelling dataset contained 312 spectral columns instead of the expected 160, along with 65,208 missing spectral values.
 
@@ -170,9 +200,9 @@ When spectra from different sample sets were combined, these minor numerical dif
 
 This correction standardizes the numerical representation of wavelength labels. It does not involve resampling or otherwise modifying the spectral measurements.
    
-# 4. Model Development and Evaluation
+# 5. Model Development and Evaluation
 
-## 4.1 Target variable: `type_grouped`
+## 5.1 Target variable: `type_grouped`
 
 The original dataset contains individual substance names (e.g. cocaine, MDMA, heroin brown, 2C-B), resulting in highly fragmented class labels with very few samples per class. Many individual classes contain five or fewer samples, making reliable class-wise evaluation difficult.
 
@@ -195,7 +225,7 @@ The `type` field and the derived `type_grouped` labels are manually curated for 
 
 The `unknown` class combines samples labelled as `other` and `no controlled substance`. It is treated as a separate target class rather than being excluded from the classification task.
 
-### 4.1.1 Spectral validation of the target variable
+### 5.1.1 Spectral validation of the target variable
 
 Before proceeding with machine-learning classification, the manually curated target variable was examined for spectral consistency.
 
@@ -209,7 +239,7 @@ The ASD laboratory spectrometer was chosen for this initial assessment because o
 
 
 
-## 4.2 Class distribution
+## 5.2 Class distribution
 
 ![Sample Distribution by Substance Class (Metadata)](figs/sample_distribution.png)
 
@@ -232,32 +262,11 @@ Therefore, classification performance is evaluated using **macro-F1** and **weig
 
 **Table 4: Available samples by target class and instrument.** The instrument datasets were averaged and joined to `metadata.xlsx` using the `code` column. The `unknown` class combines samples originally labelled as `no controlled substance` and `other`.
 
-The SCiO dataset contains two measurements without corresponding metadata entries (PAM000 and T150; see Sections 3.2 and 3.3). These measurements are excluded from the classification dataset.
+The SCiO dataset contains two measurements without corresponding metadata entries (PAM000 and T150; see Sections 4.2 and 4.3). These measurements are excluded from the classification dataset.
 
 The NIRONE dataset does not contain measurements from the K calibration set, as described in the original data publication. This accounts for its lower number of cocaine samples. None of the instrument datasets contains measurements for all samples listed in `metadata.xlsx`.
 
-
-
-|                                |ASD|Micro-NIR|Neo-Spectra|Scio|NIR-ONE|Meta Data|
-|:-------------|:----|:----|:----|:----|:----|:----|
-| cocaine                           | 144       | 148         | 148   | 141     |  68   | 208| 
-| MDMA                              |  86       |  88         |  88   |  94     |  88   | 95| 
-| no controlled substance           |  60       |  65         |  65   |  61     |  58   | 70| 
-| amphetamine type                  |  36       |  44         |  44   |  51     |  43   | 55| 
-| 2C-B phenethylamine psychedelics  |  33       |  34         |  34   |  32     |  34   | 34| 
-| cathinone                         |  15       |  29         |  29   |  13     |  29   | 30| 
-| ketamine                          |  10       |  11         |  11   |  17     |  11   | 22| 
-| other                             |   5       |  10         |  10   |   8     |  10   | 12| 
-| **Total**                             | **389**       | **429**         | **429**   | **417**     | **341**   | **526**| 
-
-**Table 4: Available samples by substance class and instrument** The instrument data 
-files were averaged and joined on the "code" column against *metadata.xslx*. Scio contains two samples
-without metadata (PAM000, T150; see 3.2 and 3.3 for details), these are excluded. For NIRONE 
-there are no data for the K-calibration-set, as detailed in the data paper. 
-This explains the lower number of cocaine-type samples. For none of the instruments data for all available
-samples, given in metadata.xlsx are measured.
-
-## 4.3 Training Data Selection
+## 5.3 Training Data Selection
 
 MicroNIR was selected as the initial instrument for model development. The following selection criteria were applied:
 
@@ -267,7 +276,7 @@ MicroNIR was selected as the initial instrument for model development. The follo
 | **Data level: Averaged files** | The `_Avg_.xlsx` files contain one spectrum per sample, with replicate measurements already averaged. This avoids treating individual replicates as independent samples and prevents replicate-level leakage between training and test sets. |
 | **Set K included** | The calibration mixture set contains samples with varying cocaine concentrations (10–100%). Including these samples adds compositional variation and allows the model to be evaluated under different degrees of adulteration. |
 | **Sets T and P included** | Tablet (T) and powdered-tablet (P) measurements are both retained. Measurements associated with the same source sample are assigned to the same group to prevent related samples from being split between training and test sets. |
-| **Target variable: `type_grouped`** | The seven-class target variable defined in Section 4.1 is used for model training and evaluation. |
+| **Target variable: `type_grouped`** | The seven-class target variable defined in Section 5.1 is used for model training and evaluation. |
 
 ### Why MicroNIR?
 
@@ -280,7 +289,7 @@ MicroNIR was chosen for initial model development for several reasons:
 
 **Final dataset size:** The MicroNIR modelling dataset contains 429 averaged spectra. All 429 samples have valid metadata entries and can be assigned to one of the seven `type_grouped` target classes. No samples had to be excluded during this selection step.
 
-PAM000 and T150 are SCiO-specific measurements and are therefore not present in the MicroNIR dataset. Their treatment is discussed separately in Sections 3.2 and 3.3.
+PAM000 and T150 are SCiO-specific measurements and are therefore not present in the MicroNIR dataset. Their treatment is discussed separately in Sections 4.2 and 4.3.
 
 ### Grouping for model evaluation
 
@@ -288,7 +297,7 @@ To reduce the risk of data leakage, samples originating from the same source ID 
 
 The grouping follows the sample relationships described by Kranenburg et al. (2022). Samples sharing a source code are treated as originating from the same physical sample or batch. Since explicit batch identifiers are not provided, the grouping relies on the sample identifiers and the relationships documented in the original dataset.
 
-## 4.4 Train-Test Split Strategy
+## 5.4 Train-Test Split Strategy
 
 **Constraint:** Samples with a shared physical origin must remain in the same split to prevent data leakage.
 
@@ -318,7 +327,7 @@ The normalized class distributions of the individual test folds are compared wit
 **SMOTE:** Synthetic oversampling techniques such as SMOTE are not used in the current baseline. Their suitability for spectroscopic data would require separate evaluation. Class imbalance is initially addressed through appropriate evaluation metrics rather than synthetic samples.
 
 
-### 4.5 Metrics and Baselines
+### 5.5 Metrics and Baselines
 
 | Metric | Rationale |
 | :--- | :--- |
@@ -336,7 +345,7 @@ $$
 
 This provides a simple reference point for evaluating whether a model identifies information beyond the majority class. The exact baseline accuracy depends on the class distribution of the respective instrument dataset.
 
-### 4.6 Implementation Workflow
+### 5.6 Implementation Workflow
 
 The modelling workflow is organized into the following stages.
 
@@ -382,7 +391,7 @@ The modelling workflow is organized into the following stages.
 
 The baseline provides a reference for interpreting model performance; it does not by itself establish that the spectral data contain sufficient information for reliable substance classification.
 
-# 5. Model Evaluation
+# 6. Model Evaluation
 
 The classification models are evaluated separately for each portable NIR spectrometer: NIRONE, MicroNIR, NeoSpectra and SCiO.
 
@@ -397,7 +406,7 @@ The evaluation considers the following metrics and diagnostic tools:
 - **Confusion Matrices:** Used to investigate characteristic misclassifications between substance classes.
 - **Actual versus Predicted Class Distributions:** Used to identify systematic prediction biases, such as a tendency to assign samples to a particular class.
 
-## 5.1 Dummy Classifier
+## 6.1 Dummy Classifier
 
 A Dummy classifier serves as a baseline for evaluating the classification models. It predicts classes without using spectral information and therefore provides a reference for assessing whether the trained models learn meaningful patterns from the spectra.
 
@@ -409,7 +418,7 @@ For the MicroNIR dataset, the Dummy classifier uses the class prior (`strategy="
 
 The low Macro-F1 reflects the Dummy classifier's inability to distinguish between the different substance classes. Its Weighted-F1 is higher because the score accounts for class frequencies and is therefore more strongly influenced by the majority class.
 
-## 5.2 Initial Model Comparison
+## 6.2 Initial Model Comparison
 
 Six model configurations were compared to identify suitable classifiers for the seven-class classification task:
 
@@ -484,7 +493,7 @@ Hyperparameter optimization provides a measurable improvement for ExtraTrees in 
 
 Based on these results, ExtraTrees was selected for further investigation. The optimized configuration was retained for subsequent evaluation, with particular attention to class-wise performance, prediction distributions and confusion matrices. These analyses are necessary to determine whether the aggregate performance metrics also reflect reliable recognition
 
-## 5.3 Final Model Configuration
+## 6.3 Final Model Configuration
 
 Based on the initial model comparison, the optimized ExtraTrees classifier was selected for the subsequent evaluation. A separate preprocessing configuration was retained for each instrument, reflecting the differences in their spectral characteristics and the results of the model comparison.
 
@@ -530,9 +539,9 @@ The grey shaded areas represent the mean feature importance across the cross-val
 The selected configurations were used for the subsequent class-wise evaluation and cross-instrument investigation. The same five-fold group-aware cross-validation strategy was retained throughout to ensure that related samples were not distributed across training and test partitions.
 
 The following analyses focus on class-wise recall and precision, confusion matrices and prediction distributions to provide a more detailed assessment of the selected models beyond the aggregate performance metrics.
-# 6. Cross-Instrument Evaluation Using ASD
+# 7. Cross-Instrument Evaluation Using ASD
 
-## 6.1 Objective
+## 7.1 Objective
 
 After selecting the final ExtraTrees configurations, an additional evaluation was performed using spectra measured with the broadband ASD laboratory spectrometer.
 
@@ -542,7 +551,7 @@ The ASD spectrometer covers a broader wavelength range (approximately 350–2500
 
 **Important distinction:** The ASD measurements originate from the same published dataset and include physical samples that were also measured with the portable instruments. Consequently, this evaluation represents an exploratory cross-instrument transfer assessment rather than independent external validation on previously unseen physical samples.
 
-## 6.2 ASD Data Preparation
+## 7.2 ASD Data Preparation
 
 The ASD dataset contains 389 spectra with 2151 spectral features covering approximately 350–2500 nm.
 
@@ -566,7 +575,9 @@ The models were not retrained on the ASD measurements. Only the spectral feature
 
 Each of the five fold models was evaluated on the same set of 389 ASD spectra. This allows the consistency of the predictions across the cross-validation models to be assessed.
 
-## 6.3 Overall Classification Performance
+**Evaluation limitation:** The ASD evaluation includes measurements of physical samples that may also have been represented in the training data of the individual fold models. Consequently, this assessment does not constitute a sample-independent transfer evaluation. The results demonstrate how well the trained models classify corresponding ASD measurements within the shared dataset, but may overestimate performance on previously unseen physical samples.
+
+## 7.3 Overall Classification Performance
 
 The following table summarizes the mean classification performance across the five saved fold models for each instrument.
 
@@ -587,7 +598,7 @@ The results show substantial differences in cross-instrument transfer performanc
 
 **SCiO** performs substantially worse than the other instruments. Its mean accuracy is only 16.2%, with a balanced accuracy of 13.8%. This indicates that the model does not reliably transfer to the ASD measurements when using the SCiO wavelength range.
 
-## 6.4 Class-wise Performance and Error Patterns
+## 7.4 Class-wise Performance and Error Patterns
 
 The overall metrics do not fully describe the differences between instruments. Class-wise recall and the confusion matrices reveal distinct prediction patterns.
 
@@ -609,7 +620,7 @@ The SCiO model shows a pronounced collapse in recognition of the known substance
 
 This behaviour is consistent with the very low balanced accuracy and demonstrates that the SCiO-trained model does not transfer reliably to the ASD measurements.
 
-## 6.5 Influence of Wavelength Coverage
+## 7.5 Influence of Wavelength Coverage
 
 The substantial differences between instruments suggest that wavelength coverage is an important factor in cross-instrument transfer.
 
@@ -631,7 +642,7 @@ These differences are consistent with the observed cross-instrument performance.
 
 However, wavelength coverage alone cannot explain the observed differences. Spectral resolution, detector characteristics, measurement geometry, signal quality and preprocessing may also contribute. The results should therefore be interpreted as an instrument-level comparison rather than proof of a single causal mechanism.
 
-## 6.6 Interim Conclusion
+## 7.6 Interim Conclusion
 
 The cross-instrument evaluation reveals substantial differences in the ability of models trained on portable NIR spectrometers to classify ASD measurements.
 
@@ -641,9 +652,9 @@ The results suggest that the spectral wavelength range available to an instrumen
 
 Nevertheless, these findings should be interpreted in the context of the shared physical samples in the underlying dataset. The evaluation demonstrates differences in cross-instrument model transfer, but does not establish generalization to independent samples or new forensic casework.
 
-# 7. Discussion and Conclusion
+# 8. Discussion and Conclusion
 
-## 7.1 Main Findings
+## 8.1 Main Findings
 
 This project investigated the application of supervised machine learning to near-infrared (NIR) spectra for the classification of forensic drug samples into seven substance groups. Four portable spectrometers were evaluated using different spectral preprocessing configurations and model architectures.
 
@@ -658,7 +669,7 @@ The cross-instrument evaluation using ASD measurements revealed substantial diff
 
 The results indicate that classification performance depends not only on the model architecture but also strongly on the spectral information accessible to the individual instruments.
 
-## 7.2 Influence of Spectral Characteristics
+## 8.2 Influence of Spectral Characteristics
 
 The comparison of the instrument wavelength ranges suggests that access to suitable spectral regions is an important factor in substance classification.
 
@@ -674,7 +685,7 @@ These observations are consistent with the findings of Kranenburg et al. (2022),
 
 However, the comparison does not isolate wavelength coverage as the only influencing factor. Differences in spectral resolution, detector characteristics, measurement conditions and preprocessing may also contribute to the observed performance differences.
 
-## 7.3 Limitations
+## 8.3 Limitations
 
 Several limitations should be considered when interpreting the results.
 
@@ -696,7 +707,7 @@ Interpolation onto the wavelength grids of the portable instruments enables the 
 **Unknown class:**  
 The `unknown` class combines samples originally labelled as `other` and `no_controlled_substance`. It is therefore not a comprehensive representation of all possible substances outside the defined target classes. In particular, successful classification of this class cannot be interpreted as proof that previously unseen or potentially dangerous substances will always be identified as unknown.
 
-## 7.4 Outlook
+## 8.4 Outlook
 
 The results provide several starting points for further investigation:
 
@@ -706,10 +717,88 @@ The results provide several starting points for further investigation:
 - **Target refinement:** Investigate whether a more chemically consistent classification scheme can improve the interpretability and reliability of class-wise predictions.
 - **Unknown-substance detection:** Develop and validate a dedicated strategy for identifying samples that cannot be assigned reliably to any of the known substance classes.
 
-## 7.5 Conclusion
+## 8.5 Conclusion
 
 This project demonstrates that machine-learning models can extract useful classification information from portable NIR spectra and that their performance depends strongly on the spectral characteristics of the measurement instrument.
 
 Among the four instruments investigated, NeoSpectra achieved the strongest classification and cross-instrument transfer performance, followed by MicroNIR. NIRONE showed moderate performance, whereas SCiO exhibited substantial limitations in the evaluated transfer scenario.
 
 The findings emphasize the importance of wavelength selection and instrument characteristics when developing machine-learning-based approaches for rapid forensic drug screening. At the same time, the limitations of the available dataset and the non-independent nature of the ASD evaluation underline the need for further validation before such models can be considered for operational use.
+
+# 9. Installation and usage
+
+### Installation
+
+Clone the repository and install the project in editable mode:
+
+```bash
+git clone https://github.com/KKulmus/NIR_spectra_forensics.git
+cd NIR_spectra_forensics
+
+python -m venv .venv
+source .venv/bin/activate
+
+pip install -e .
+```
+
+The project requires Python 3.12 or later.
+
+### Data preparation
+
+The raw spectral data are not included in this repository and must be obtained separately.
+
+Place the raw Excel files in:
+
+```text
+dataset/datafiles_raw/
+```
+
+The project generates replicate-averaged spectra from these files and stores them as Parquet files in:
+
+```text
+dataset/datafiles_avg/
+```
+
+To build the averaged datasets, run:
+
+```bash
+python -m nir_forensics.dataCache
+```
+
+**Important:** If the data archive already contains a `datafiles_avg` folder with precomputed averages, rename or remove that folder before running the data preparation step. The averaged spectra used in this project are generated locally from the raw Excel files.
+
+### Model training and evaluation
+
+Model training and evaluation are handled by `run_model_evaluation()` in `analysis/models.py`. The function supports different instruments, preprocessing configurations, classification models and optional hyperparameter optimization.
+
+The analysis scripts can be run from the repository root:
+
+```bash
+python analysis/investigate_data_structure.py
+python analysis/model_analysis.py
+```
+
+`investigate_data_structure.py` examines the structure of the datasets, while `model_analysis.py` performs post-hoc analyses of previously generated predictions and models.
+
+Cross-instrument evaluation is implemented in:
+
+```bash
+python -m nir_forensics.modeling.transfer
+```
+
+Model files, predictions and evaluation results are stored locally in the `results/` directory. Existing models and predictions are reused when available.
+
+To train and evaluate the selected ExtraTrees configuration for all four portable instruments, run:
+
+```bash
+python analysis/run_model_training.py
+```
+
+The script processes MicroNIR, NeoSpectra, SCiO and NIRONE sequentially using the instrument-specific preprocessing configurations listed above. Existing models and prediction files are reused where available.
+### Tests
+
+The test suite can be executed from the repository root using:
+
+```bash
+python -m unittest discover -s tests -v
+```
